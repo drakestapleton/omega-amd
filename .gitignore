@@ -1,0 +1,7 @@
+build/
+out/
+*.bin
+*.hsaco
+*.err
+*.tmp
+.DS_Store

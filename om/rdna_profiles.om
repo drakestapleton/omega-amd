@@ -1,0 +1,712 @@
+om2
+note SPDX-License-Identifier: Apache-2.0
+note om/rdna_profiles.om: Pure seeded-Omega AMD silicon descriptors & physical contract checker.
+note Compiles cleanly for BOTH AArch64 (default) and x86-64 Linux (prepend "target x86linux\n").
+note
+note Covers CDNA3 datacenter and consumer/gaming RDNA2/3/4 targets:
+note   gfx942  CDNA3 Instinct MI300X       (304 CUs, Wave64,        64 KiB LDS/WG, 256 VGPRs, 750 W TDP)
+note   gfx1033 RDNA2 Steam Deck LCD/OLED   (  8 CUs, Wave32/Wave64, 64 KiB LDS/WG, 256 VGPRs,  15 W APU)
+note   gfx1103 RDNA3 ROG Ally / Legion Go  ( 12 CUs, Wave32,        64 KiB LDS/WG, 256 VGPRs,  28 W APU)
+note   gfx1100 RDNA3 Radeon RX 7900 XTX    ( 96 CUs, Wave32/Wave64, 64 KiB LDS/WG, 256 VGPRs, 355 W TBP)
+note   gfx1200 RDNA4 Desktop (Navi 44)     ( 32 CUs, Wave32/Wave64, 64 KiB LDS/WG, 256 VGPRs, 220 W TBP)
+note
+note Usage:
+note   rdna_profiles list
+note   rdna_profiles check PROFILE WAVE VGPRS LDS_BYTES WG_THREADS POWER_MW
+note   rdna_profiles selftest
+note   rdna_profiles               (defaults to selftest)
+note
+note Physical contract refusal exit codes (fail-closed):
+note   0  CONTRACT ACCEPT / list / selftest PASS
+note   1  selftest FAIL
+note   2  usage or malformed integer argument
+note  10  unknown silicon profile
+note  11  unsupported wavefront size for target silicon
+note  12  LDS per workgroup exceeds hardware ceiling (65536 B)
+note  13  VGPR per thread out of hardware range (1..256)
+note  14  workgroup size invalid (must be 1..1024 and multiple of wave size)
+note  15  power budget exceeds silicon TDP/APU envelope (e.g. Steam Deck > 15000 mW)
+note  16  zero resident waves per CU under combined LDS + VGPR constraints
+
+const MAX_LDS_BYTES ulong 65536
+const MAX_VGPRS ulong 256
+const MAX_WG_THREADS ulong 1024
+const MAX_WG_PER_CU ulong 16
+
+note Profile IDs: 1=gfx942, 2=gfx1033, 3=gfx1103, 4=gfx1100, 5=gfx1200
+const PID_GFX942 ulong 1
+const PID_GFX1033 ulong 2
+const PID_GFX1103 ulong 3
+const PID_GFX1100 ulong 4
+const PID_GFX1200 ulong 5
+
+note Wavefront capability bitmask: bit 0 = Wave32, bit 1 = Wave64
+const WM_W32 ulong 1
+const WM_W64 ulong 2
+const WM_BOTH ulong 3
+
+text t_use "usage: rdna_profiles [list | selftest | check PROFILE WAVE VGPRS LDS_BYTES WG_THREADS POWER_MW]\n"
+text t_cmd_list "list"
+text t_cmd_check "check"
+text t_cmd_self "selftest"
+
+text t_p942 "gfx942"
+text t_p1033 "gfx1033"
+text t_p1103 "gfx1103"
+text t_p1100 "gfx1100"
+text t_p1200 "gfx1200"
+text t_pbad "gfx9999"
+
+text t_hdr "PROFILE arch role mach cus wave_modes lds_max_b vgpr_max power_max_mw status\n"
+text t_row_942  "gfx942  CDNA3 MI300X-Datacenter     0x4c 304 Wave64        65536 256 750000 HOST_VERIFIED\n"
+text t_row_1033 "gfx1033 RDNA2 SteamDeck-LCD-OLED    0x39   8 Wave32/Wave64 65536 256  15000 HOST_VERIFIED\n"
+text t_row_1103 "gfx1103 RDNA3 ROG-Ally-Legion-Go    0x44  12 Wave32        65536 256  28000 HOST_VERIFIED\n"
+text t_row_1100 "gfx1100 RDNA3 Radeon-RX-7900-XTX    0x41  96 Wave32/Wave64 65536 256 355000 HOST_VERIFIED\n"
+text t_row_1200 "gfx1200 RDNA4 Radeon-RDNA4-Desktop  0x48  32 Wave32/Wave64 65536 256 220000 HOST_VERIFIED\n"
+
+text t_acc "CONTRACT ACCEPT profile="
+text t_ref "CONTRACT REFUSE profile="
+text t_code " code="
+text t_rsn " reason="
+text t_wave " wave="
+text t_wcu " waves_per_cu="
+text t_wmax " max_waves_cu="
+text t_occ " occupancy_pct="
+text t_wtot " active_waves_chip="
+text t_pwr " power_mw="
+text t_pmax " max_power_mw="
+text t_lim " limiter="
+text t_lim_vgpr "VGPR"
+text t_lim_lds "LDS"
+text t_lim_hw "HW_CAP"
+text t_nl "\n"
+
+text r_unk "unknown silicon profile"
+text r_wave "unsupported wavefront size for target silicon"
+text r_lds "LDS per workgroup exceeds 65536 B hardware limit"
+text r_vgpr "VGPR count per thread outside 1..256 hardware limit"
+text r_wg "workgroup threads invalid (must be 1..1024 and multiple of wavefront size)"
+text r_pwr "power budget exceeds silicon TDP/APU envelope"
+text r_occ "zero resident workgroups fit on a CU under LDS/VGPR constraints"
+
+text t_st_ok "ok "
+text t_st_fl "FAIL "
+text t_st_pos "positive "
+text t_st_neg "negative "
+text t_st_got " got="
+text t_st_want " want="
+text t_st_sum "RDNA-PROFILES SELFTEST "
+text t_pass "PASS"
+text t_fail "FAIL"
+text t_spos " positive="
+text t_sneg " negative="
+text t_shw " hardware=NOT_RUN\n"
+
+text tc_p1 "gfx942-mi300x-w64"
+text tc_p2 "gfx1033-steamdeck-w32-15w"
+text tc_p3 "gfx1033-steamdeck-w64-64k-lds"
+text tc_p4 "gfx1103-ally-legion-w32-28w"
+text tc_p5 "gfx1100-rx7900xtx-w32-355w"
+text tc_p6 "gfx1200-rdna4-w32-220w"
+text tc_n1 "neg-lds-over-65536"
+text tc_n2 "neg-vgpr-over-256"
+text tc_n3 "neg-steamdeck-power-over-15w"
+text tc_n4 "neg-ally-power-over-28w"
+text tc_n5 "neg-cdna3-wave32-refused"
+text tc_n6 "neg-phoenix-wave64-refused"
+text tc_n7 "neg-wg-over-1024"
+text tc_n8 "neg-unknown-profile"
+
+global gob uchar 2048
+global garg uchar 64
+note gst: 0 output fill, 1 parsed arg length, 2 check result code,
+note 3 active waves/CU, 4 max waves/CU, 5 occupancy pct, 6 active waves chip,
+note 7 limiter (1=HW_CAP, 2=VGPR, 3=LDS), 8 max power mw, 9 selftest failures,
+note 10 selftest positives, 11 selftest negatives
+global gst ulong 16
+note desc: 0 elf_mach, 1 cus, 2 simds_per_cu, 3 vgpr_file_w32, 4 vgpr_gran,
+note 5 max_waves_simd, 6 wave_mask, 7 max_lds_b, 8 max_vgpr, 9 max_power_mw
+global desc ulong 12
+note req: 0 pid, 1 wave, 2 vgprs, 3 lds_bytes, 4 wg_threads, 5 power_mw
+global req ulong 8
+
+fn oflush to void
+n = write 1 gob 0 get gst 0
+put gst 0 0
+end
+
+fn oc b uchar to void
+if ge get gst 0 len gob
+oflush
+end
+f = get gst 0
+put gob f b
+put gst 0 add f 1
+end
+
+fn ot t view uchar * to void
+for i ulong len t bound 512
+oc get t i
+end
+end
+
+fn odec v ulong to void
+d = new uchar 24 0
+k = ulong 0
+x = v
+while true bound 22
+put d k uchar add rem x 10 48
+k = add k 1
+x = div x 10
+if eq x 0
+break
+end
+end
+for i ulong k bound 22
+oc get d sub sub k i 1
+end
+end
+
+fn argis t view uchar * to bool
+if ne get gst 1 len t
+ret false
+end
+for i ulong len t bound 64
+if ne get garg i get t i
+ret false
+end
+end
+ret true
+end
+
+fn readarg idx ulong to bool
+n = argread idx garg 0 len garg
+if le n 0
+put gst 1 0
+ret false
+end
+put gst 1 ulong n
+ret true
+end
+
+fn parse_u64 idx ulong to ulong
+if not readarg idx
+oflush
+r = write 2 t_use 0 len t_use
+exit 2
+end
+v = ulong 0
+n = get gst 1
+for i ulong n bound 20
+c = ulong get garg i
+if lt c 48
+oflush
+r = write 2 t_use 0 len t_use
+exit 2
+end
+if gt c 57
+oflush
+r = write 2 t_use 0 len t_use
+exit 2
+end
+if gt v 1844674407370955161
+oflush
+r = write 2 t_use 0 len t_use
+exit 2
+end
+v = add mul v 10 sub c 48
+end
+ret v
+end
+
+fn pid_from_arg to ulong
+if argis t_p942
+ret PID_GFX942
+end
+if argis t_p1033
+ret PID_GFX1033
+end
+if argis t_p1103
+ret PID_GFX1103
+end
+if argis t_p1100
+ret PID_GFX1100
+end
+if argis t_p1200
+ret PID_GFX1200
+end
+ret 0
+end
+
+fn oprof pid ulong to void
+if eq pid PID_GFX942
+ot t_p942
+ret
+end
+if eq pid PID_GFX1033
+ot t_p1033
+ret
+end
+if eq pid PID_GFX1103
+ot t_p1103
+ret
+end
+if eq pid PID_GFX1100
+ot t_p1100
+ret
+end
+if eq pid PID_GFX1200
+ot t_p1200
+ret
+end
+ot t_pbad
+end
+
+fn load_desc pid ulong to bool
+if eq pid PID_GFX942
+note CDNA3 MI300X: 304 CUs, 4 SIMDs/CU, 512 Wave64 VGPRs/SIMD (gran 4), 8 waves/SIMD, Wave64 only, 750 W
+put desc 0 0x4c
+put desc 1 304
+put desc 2 4
+put desc 3 1024
+put desc 4 4
+put desc 5 8
+put desc 6 WM_W64
+put desc 7 MAX_LDS_BYTES
+put desc 8 MAX_VGPRS
+put desc 9 750000
+ret true
+end
+if eq pid PID_GFX1033
+note RDNA2 Steam Deck LCD/OLED (Van Gogh / Sephiroth): 8 CUs, 2 SIMDs/CU, 1024 Wave32 VGPRs/SIMD (gran 4), 16 waves/SIMD, Wave32/64, 15 W APU
+put desc 0 0x39
+put desc 1 8
+put desc 2 2
+put desc 3 1024
+put desc 4 4
+put desc 5 16
+put desc 6 WM_BOTH
+put desc 7 MAX_LDS_BYTES
+put desc 8 MAX_VGPRS
+put desc 9 15000
+ret true
+end
+if eq pid PID_GFX1103
+note RDNA3 ROG Ally / Legion Go (Phoenix / Hawk Point): 12 CUs, 2 SIMDs/CU, 1024 Wave32 VGPRs/SIMD (gran 8), 16 waves/SIMD, Wave32, 28 W APU
+put desc 0 0x44
+put desc 1 12
+put desc 2 2
+put desc 3 1024
+put desc 4 8
+put desc 5 16
+put desc 6 WM_W32
+put desc 7 MAX_LDS_BYTES
+put desc 8 MAX_VGPRS
+put desc 9 28000
+ret true
+end
+if eq pid PID_GFX1100
+note RDNA3 Radeon RX 7900 XTX (Navi 31): 96 CUs, 2 SIMDs/CU, 1024 Wave32 VGPRs/SIMD (gran 8), 16 waves/SIMD, Wave32/64, 355 W TBP
+put desc 0 0x41
+put desc 1 96
+put desc 2 2
+put desc 3 1024
+put desc 4 8
+put desc 5 16
+put desc 6 WM_BOTH
+put desc 7 MAX_LDS_BYTES
+put desc 8 MAX_VGPRS
+put desc 9 355000
+ret true
+end
+if eq pid PID_GFX1200
+note RDNA4 Desktop (Navi 44): 32 CUs, 2 SIMDs/CU, 1024 Wave32 VGPRs/SIMD (gran 8), 16 waves/SIMD, Wave32/64, 220 W TBP
+put desc 0 0x48
+put desc 1 32
+put desc 2 2
+put desc 3 1024
+put desc 4 8
+put desc 5 16
+put desc 6 WM_BOTH
+put desc 7 MAX_LDS_BYTES
+put desc 8 MAX_VGPRS
+put desc 9 220000
+ret true
+end
+ret false
+end
+
+fn align_up v ulong g ulong to ulong
+remv = rem v g
+if eq remv 0
+ret v
+end
+ret add v sub g remv
+end
+
+fn eval_contract to ulong
+pid = get req 0
+wave = get req 1
+vgprs = get req 2
+lds = get req 3
+wg = get req 4
+pwr = get req 5
+
+if not load_desc pid
+put gst 2 10
+ret 10
+end
+put gst 8 get desc 9
+
+note 1. Wavefront mode contract
+wmask = get desc 6
+if eq wave 32
+if eq and wmask WM_W32 0
+put gst 2 11
+ret 11
+end
+else
+if eq wave 64
+if eq and wmask WM_W64 0
+put gst 2 11
+ret 11
+end
+else
+put gst 2 11
+ret 11
+end
+end
+
+note 2. LDS per-workgroup physical contract (<= 65536 B)
+if gt lds get desc 7
+put gst 2 12
+ret 12
+end
+
+note 3. VGPR per-thread physical contract (1..256)
+if or eq vgprs 0 gt vgprs get desc 8
+put gst 2 13
+ret 13
+end
+
+note 4. Workgroup size contract (1..1024, >= wave, multiple of wave)
+if or eq wg 0 gt wg MAX_WG_THREADS
+put gst 2 14
+ret 14
+end
+if or lt wg wave ne rem wg wave 0
+put gst 2 14
+ret 14
+end
+
+note 5. TDP / APU power envelope contract (fail-closed, e.g. Steam Deck <= 15000 mW)
+if or eq pwr 0 gt pwr get desc 9
+put gst 2 15
+ret 15
+end
+
+note 6. Occupancy calculation (pure integer arithmetic)
+ret eval_occupancy
+end
+
+fn max_waves_cu to ulong
+w = get desc 5
+if and eq get req 1 64 ne get req 0 PID_GFX942
+w = div w 2
+end
+ret mul get desc 2 w
+end
+
+fn vgpr_waves_cu to ulong
+valloc = align_up get req 2 get desc 4
+vfile = get desc 3
+if eq get req 1 64
+vfile = div vfile 2
+end
+w = div vfile valloc
+wmax = get desc 5
+if and eq get req 1 64 ne get req 0 PID_GFX942
+wmax = div wmax 2
+end
+if gt w wmax
+w = wmax
+end
+ret mul get desc 2 w
+end
+
+fn lds_waves_cu to ulong
+lds = get req 3
+wgs = MAX_WG_PER_CU
+if gt lds 0
+wgs = div get desc 7 lds
+if gt wgs MAX_WG_PER_CU
+wgs = MAX_WG_PER_CU
+end
+end
+ret mul wgs div get req 4 get req 1
+end
+
+fn eval_occupancy to ulong
+w_max = max_waves_cu
+w_vgpr = vgpr_waves_cu
+w_lds = lds_waves_cu
+lim = ulong 1
+w_raw = w_max
+if lt w_vgpr w_raw
+w_raw = w_vgpr
+lim = 2
+end
+if lt w_lds w_raw
+w_raw = w_lds
+lim = 3
+end
+wpwg = div get req 4 get req 1
+wgs = div w_raw wpwg
+if gt wgs MAX_WG_PER_CU
+wgs = MAX_WG_PER_CU
+end
+w_cu = mul wgs wpwg
+if eq w_cu 0
+put gst 2 16
+ret 16
+end
+put gst 2 0
+put gst 3 w_cu
+put gst 4 w_max
+put gst 5 div mul w_cu 100 w_max
+put gst 6 mul w_cu get desc 1
+put gst 7 lim
+ret 0
+end
+
+fn oreason code ulong to void
+if eq code 10
+ot r_unk
+ret
+end
+if eq code 11
+ot r_wave
+ret
+end
+if eq code 12
+ot r_lds
+ret
+end
+if eq code 13
+ot r_vgpr
+ret
+end
+if eq code 14
+ot r_wg
+ret
+end
+if eq code 15
+ot r_pwr
+ret
+end
+ot r_occ
+end
+
+fn print_verdict to void
+code = get gst 2
+if eq code 0
+ot t_acc
+oprof get req 0
+ot t_wave
+odec get req 1
+ot t_wcu
+odec get gst 3
+ot t_wmax
+odec get gst 4
+ot t_occ
+odec get gst 5
+ot t_wtot
+odec get gst 6
+ot t_pwr
+odec get req 5
+ot t_pmax
+odec get gst 8
+ot t_lim
+lim = get gst 7
+if eq lim 2
+ot t_lim_vgpr
+else
+if eq lim 3
+ot t_lim_lds
+else
+ot t_lim_hw
+end
+end
+ot t_nl
+else
+ot t_ref
+oprof get req 0
+ot t_code
+odec code
+ot t_rsn
+oreason code
+ot t_nl
+end
+oflush
+end
+
+fn run_case name view uchar * want ulong to void
+got = eval_contract
+if eq want 0
+put gst 10 add get gst 10 1
+else
+put gst 11 add get gst 11 1
+end
+if eq got want
+ot t_st_ok
+if eq want 0
+ot t_st_pos
+else
+ot t_st_neg
+end
+ot name
+ot t_st_got
+odec got
+if eq got 0
+ot t_wcu
+odec get gst 3
+ot t_occ
+odec get gst 5
+ot t_wtot
+odec get gst 6
+end
+ot t_nl
+else
+put gst 9 add get gst 9 1
+ot t_st_fl
+ot name
+ot t_st_got
+odec got
+ot t_st_want
+odec want
+ot t_nl
+end
+oflush
+end
+
+fn set_req pid ulong wave ulong vgprs ulong lds ulong wg ulong pwr ulong to void
+put req 0 pid
+put req 1 wave
+put req 2 vgprs
+put req 3 lds
+put req 4 wg
+put req 5 pwr
+end
+
+fn do_list to int
+ot t_hdr
+ot t_row_942
+ot t_row_1033
+ot t_row_1103
+ot t_row_1100
+ot t_row_1200
+oflush
+ret 0
+end
+
+fn do_selftest to int
+put gst 9 0
+put gst 10 0
+put gst 11 0
+
+note Positive controls (must ACCEPT -> code 0)
+set_req PID_GFX942 64 64 32768 256 750000
+run_case tc_p1 0
+set_req PID_GFX1033 32 64 16384 128 15000
+run_case tc_p2 0
+set_req PID_GFX1033 64 128 65536 256 12000
+run_case tc_p3 0
+set_req PID_GFX1103 32 64 32768 256 28000
+run_case tc_p4 0
+set_req PID_GFX1100 32 96 32768 256 355000
+run_case tc_p5 0
+set_req PID_GFX1200 32 64 32768 256 220000
+run_case tc_p6 0
+
+note Negative controls (must REFUSE fail-closed with exact contract code)
+set_req PID_GFX1033 32 64 65537 128 15000
+run_case tc_n1 12
+set_req PID_GFX1100 32 257 16384 256 355000
+run_case tc_n2 13
+set_req PID_GFX1033 32 64 16384 128 15001
+run_case tc_n3 15
+set_req PID_GFX1103 32 64 16384 128 28001
+run_case tc_n4 15
+set_req PID_GFX942 32 64 16384 128 750000
+run_case tc_n5 11
+set_req PID_GFX1103 64 64 16384 256 28000
+run_case tc_n6 11
+set_req PID_GFX1200 32 64 16384 2048 220000
+run_case tc_n7 14
+set_req 0 32 64 16384 128 15000
+run_case tc_n8 10
+
+ot t_st_sum
+if eq get gst 9 0
+ot t_pass
+else
+ot t_fail
+end
+ot t_spos
+odec get gst 10
+ot t_sneg
+odec get gst 11
+ot t_shw
+oflush
+if eq get gst 9 0
+ret 0
+end
+ret 1
+end
+
+fn main to int
+ac = argcnt
+if lt ac 2
+ret do_selftest
+end
+if not readarg 1
+r = write 2 t_use 0 len t_use
+ret 2
+end
+if argis t_cmd_list
+if ne ac 2
+r = write 2 t_use 0 len t_use
+ret 2
+end
+ret do_list
+end
+if argis t_cmd_self
+if ne ac 2
+r = write 2 t_use 0 len t_use
+ret 2
+end
+ret do_selftest
+end
+if argis t_cmd_check
+if ne ac 8
+r = write 2 t_use 0 len t_use
+ret 2
+end
+if not readarg 2
+r = write 2 t_use 0 len t_use
+ret 2
+end
+pid = pid_from_arg
+wave = parse_u64 3
+vgprs = parse_u64 4
+lds = parse_u64 5
+wg = parse_u64 6
+pwr = parse_u64 7
+set_req pid wave vgprs lds wg pwr
+code = eval_contract
+print_verdict
+ret int code
+end
+r = write 2 t_use 0 len t_use
+ret 2
+end
