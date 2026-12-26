@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # E4M3FNUZ row-major W[M,K], FP32 x[K], scales s[M], y[M].
 # acc=+0; ascending k: acc=fma(dequant(W[m,k]),x[k],acc); y[m]=RN32(s[m]*acc).
 # Wave64: one row per lane. Grid Y=1. SH_MEM_CONFIG bit8=1 is a hardware precondition.

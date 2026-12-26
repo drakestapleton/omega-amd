@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # One wave per row; four 256-element chunks prefetched, fixed XOR reduction.
 K fp8gemv2 40 8 0 0 24 40 0 64 64 9 0xaf0084 0x84 8
 A W 0 8 0

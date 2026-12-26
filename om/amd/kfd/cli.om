@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Shared CLI unsigned parser; append after aql.om, kernarg.om, records.om or ring.om.
 note A uint64 text needs at most 20 decimal digits or 0x plus 16 hexadecimal digits.
 note Buffer 21 permits the extra byte that makes an overlong value refuse, not truncate.

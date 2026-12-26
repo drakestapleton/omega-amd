@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Q27 GDN state, eight value columns per workgroup; tests/amd-exec/gdnstate_w.md.
 # Grid X=48 (three value heads x sixteen column blocks), Y=16 key heads.
 # Preserve each column's scalar operation order; no inter-workgroup dependency.

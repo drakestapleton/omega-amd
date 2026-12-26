@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note targets.om: the portable backend's target table and code-object loader checks (seeded Omega,
 note AArch64 host). docs/ARCHITECTURE.md "Portable backend" defines the formats; this file is the
 note first IMPLEMENTED piece of that split. It opens no device: it reads one file and prints.

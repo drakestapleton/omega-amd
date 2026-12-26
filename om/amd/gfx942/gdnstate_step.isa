@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Q27 GDN FP32 recurrent state / BF16 core output; PROVENANCE section21.
 K gdnstate_step 64 8 0 0 35 32 0 64 64 7 0xaf0103 0x184 8
 A qk 0 8 0

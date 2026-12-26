@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note vadd kernarg ABI from backend/amd/vadd-gfx1151.s at the parent revision:
 note a @0 u64, b @8 u64, c @16 u64, count @24 u32; segment 28, alignment 8.
 note amdhsa.version [1,2] is code-object-v5 metadata (LLVM 18.1.3 AMDGPUUsage, Code Object V5

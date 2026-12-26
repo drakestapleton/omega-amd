@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note OMPLAN01 trusted first-party dispatch plans; all file and relocation bounds preflight before KFD.
 note ps: planmap,fd,size,ncode,nfile,nbuf,ndisp,nprompt,ngen,tok,strOff,strLen,dataOff,dataLen,bufOff,promptOff,dispOff,codemeta,filemeta,dispmeta,packets,argbytes,ids,bufoffsets,VRAMbytes,GTTbytes.
 global ps ulong 26

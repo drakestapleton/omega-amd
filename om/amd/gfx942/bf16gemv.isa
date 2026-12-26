@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Row-major little-endian BF16 W[M,K], FP32 x[K], y[M].
 # acc=+0; ascending k: acc=fma(W[m,k]<<16,x[k],acc); y[m]=acc.
 # One row per wave64 lane. Initialize v7 low16 once; D16_HI loads preserve it.

@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 text manifestmagic "OMEGA refuse manifest field=magic\n"
 text runmode "run"
 text inspectmode "inspect"

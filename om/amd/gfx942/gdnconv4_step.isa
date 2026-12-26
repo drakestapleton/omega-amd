@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Q27 BF16 causal conv4 and SiLU; PROVENANCE section20.
 K gdnconv4_step 48 8 0 0 35 32 0 64 64 7 0xaf0103 0x184 8
 A input 0 8 0

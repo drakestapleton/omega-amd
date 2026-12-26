@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Test-only 8-byte (opcode, input bits) to 4-byte result; short record exits 74.
 global tb uchar 8
 fn tbword p ulong to ulong

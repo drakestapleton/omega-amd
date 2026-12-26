@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Serialize KFD request records from requests.tsv, without issuing any ioctl or opening a device.
 note usage: records TABLE RECORD_INDEX [FIELD_VALUE ...]; index is zero-based table order.
 note No values means the whole record is zero-filled (output fields and reserved bytes start zero).

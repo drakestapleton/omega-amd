@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Q27 config 017b9c7a: theta 10000000, rotary dim 64; text positions share all MRoPE axes.
 note Input exactly one little-endian u32 position; output cos[32], sin[32] binary32 words.
 note Explicit binary32 frequency, position and angle boundaries follow Transformers v5.8.0.

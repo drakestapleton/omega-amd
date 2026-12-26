@@ -54,7 +54,7 @@ Host and emulator verification are **never** reported as physical GPU qualificat
 omega-amd/
 ├── OMEGA_CORE.lock              # Pinned omega-mv commit & seeded omc SHA-256
 ├── gate.sh                      # Fail-closed host verification gate (x86_64 & aarch64)
-├── LICENSE                      # Apache-2.0
+├── LICENSE                      # MIT License
 ├── README.md                    # Honest verdict table & usage
 └── om/
     ├── rdna_profiles.om         # CDNA3 + RDNA2/3/4 descriptors & occupancy/TDP contract checker
@@ -85,4 +85,4 @@ OMEGA-AMD GATE PASS units=8 card_objects=19 controls=7 host=x86_64 hardware=NOT_
 
 ## License
 
-Apache-2.0 (see [`LICENSE`](LICENSE)).
+[MIT License](LICENSE).

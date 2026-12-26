@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Test-only streaming interface: 12-byte little-endian (a,b,c) -> 4-byte result.
 global fb uchar 12
 fn fbword p ulong to ulong

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Online stable tiled decode attention. See PROVENANCE.md.
 K attn256_part 48 8 0 0 35 48 0 64 64 11 0xaf0105 0x184 8
 A Q 0 8 0

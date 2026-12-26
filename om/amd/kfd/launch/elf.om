@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note ELF64 HSA v5 gfx942 images emitted by backend/amd/gfx942/hsaco.om.
 note el: fd,size,phoff,phnum,shoff,shnum,kdVA,imageBytes,kernarg,group,private,kdFile.
 global el ulong 12

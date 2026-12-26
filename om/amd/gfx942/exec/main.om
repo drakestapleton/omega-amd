@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Usage: exec RAW_TEXT MEMORY GRID_X GRID_Y. MEMORY is a seekable flat byte file, modified in place.
 note Kernarg is byte zero. Decimal grid extents are work-items; local size is (64,1,1).
 note Dispatch ceil(GRID_X/64) by GRID_Y wave64 groups; s[0:1]=0, s2=group x, s3=group y, v0=lane.

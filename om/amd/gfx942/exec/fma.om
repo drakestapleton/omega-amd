@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Exact binary32 fused multiply-add, RN-even, gradual underflow, canonical NaN.
 note Finite x = mantissa * 2^(effective_exponent-150). Scale exact sum by 2^298.
 note Products and addends then are integers; their sum needs at most 554 bits, hence nine u64 limbs.

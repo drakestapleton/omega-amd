@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Test adapter only: invokes production step, without reimplementing an instruction.
 note argv RAW_TEXT MEMORY STATE; STATE has masks/SCC, sparse register seeds, then queries.
 global ps ulong 3

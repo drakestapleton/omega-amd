@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note A sequential, single-producer/single-consumer model, not an MMIO implementation or memory-model
 note proof. Each command is one externally visible publication step. No AMD hardware is accessed.
 note HSA hsa.h rocm-6.2.0: packet type INVALID=1, KERNEL_DISPATCH=2; doorbell carries ready packet ID.

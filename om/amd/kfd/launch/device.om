@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note dev: kfd,render,gpu,simds,simdpercu,arrays,arraysperengine,xcc,ctxperxcc,ctl,debug,maxwaves,ldshi,scratchhi.
 global dev ulong 14
 note KFD aperture records are 56 bytes. Grow full replies; require one selected GPU.

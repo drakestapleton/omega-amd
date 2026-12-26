@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # vadd.isa: gfx942 (CDNA3) instruction table for the FP32 vadd kernel. DATA, read by
 # backend/amd/gfx942/hsaco.om, which packs every instruction word from these rows. No LLVM tool
 # reads this file; tests/amd/run.sh compares the packed words with llvm-mc-18 -mcpu=gfx942.

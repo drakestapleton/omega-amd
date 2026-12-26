@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note backend/amd/kfd/aql.om: the 64-byte AQL kernel dispatch packet the host writes into one slot
 note of a gfx942 user-mode compute queue. Layout, header bit fields and field rules are the HSA
 note kernel dispatch packet, hsa_kernel_dispatch_packet_t in ROCR-Runtime src/inc/hsa.h at tag

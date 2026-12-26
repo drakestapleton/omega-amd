@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note om/rdna_profiles.om: Pure seeded-Omega AMD silicon descriptors & physical contract checker.
 note Compiles cleanly for BOTH AArch64 (default) and x86-64 Linux (prepend "target x86linux\n").
 note

@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # gate.sh: Fail-closed verification gate for omega-amd (CDNA3 gfx942 + RDNA2/3/4).
 # Auto-detects x86_64 vs aarch64 host. Opens no GPU or KFD device (hardware=NOT_RUN).
 set -eu

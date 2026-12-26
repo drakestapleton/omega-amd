@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note gpu/amd/gate.om: OMEGA-GPU-AMD, the gate of the AMD gfx942 back end, in seeded Omega (Linux AArch64).
 note Build from the repository root (OM-2 program mode; seed/ng/sha256.om supplies sh_dat, sh_all, sh_dig):
 note   { printf 'om2\n'; cat seed/ng/sha256.om gpu/amd/gate.om; } | seed/out/omc > gate

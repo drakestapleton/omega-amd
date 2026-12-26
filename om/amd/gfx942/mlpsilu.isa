@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Q27 SiLU(gate)*up; PROVENANCE section18.
 K mlpsilu 28 8 0 0 35 32 0 64 64 7 0xaf0103 0x184 8
 A gate 0 8 0

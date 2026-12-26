@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Token decode: PROVENANCE section22.
 K gdnparams 48 8 0 0 36 32 0 64 64 7 0xaf0103 0x184 8
 A a 0 8 0

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # gfx942 fsum16: o[g] = (((x[16g]+x[16g+1])+x[16g+2])...+x[16g+15]), g < n.
 # The order is frozen, including the first load (there is no initial +0 addition).
 # K/A schema and field definitions: vadd.isa; LLVM 18.1.3 sources in PROVENANCE.md section 8.

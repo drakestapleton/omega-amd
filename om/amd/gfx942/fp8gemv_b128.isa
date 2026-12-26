@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Seeded Omega hsaco.om input. OCP E4M3, BF16 scale per 128x128 block.
 # One wave per row, lane k and k+64, XOR block reduction, ascending block FMA.
 K fp8gemv_b128 40 8 0 0 24 24 0 64 64 5 0xaf0082 0x84 8

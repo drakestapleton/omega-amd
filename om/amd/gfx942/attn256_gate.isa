@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Q27 fused preparation/gate; PROVENANCE section17.
 K attn256_gate 24 8 0 0 35 32 0 64 64 7 0xaf0103 0x184 8
 A Q_gate 0 8 0

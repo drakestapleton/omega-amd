@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Concatenate common, elf, device, dispatch, main, then existing cli.om under om2.
 note Fixed arrays below are Linux pathname or ABI records, not input-size limits.
 global pathbuf uchar 4096

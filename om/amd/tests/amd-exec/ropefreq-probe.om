@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Test-only entry point composed with rope.om before its main.
 fn main to int
 for i ulong 32

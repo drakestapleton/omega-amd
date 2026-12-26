@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Row-major SGEMM: acc=+0; acc=fma(A[m,k],B[k,n],acc), k increasing.
 # 2-D dispatch: group x selects 64 columns; group y selects row m. Local size (64,1,1).
 # v_fmac_f32 is gfx9 VOP2 opcode 0x3b (LLVM18 VOP2Instructions.td:2458).

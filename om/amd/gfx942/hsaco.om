@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note gfx942 code-object writer. Usage: hsaco TABLE > kernel.hsaco (TABLE is a seekable file).
 note Instruction words and kernel metadata come from TABLE, packed by Omega, never LLVM.
 note tables and MessagePack metadata are serialized below. No device, subprocess or library opens.
